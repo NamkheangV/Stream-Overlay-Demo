@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+
+<body>
+    <input id="channel" placeholder="channel name" />
+    <button onclick="connect()">Connect</button>
+    <div id="messages"></div>
+
+    <script>
+        let ws
+        function connect() {
+            const channel = document.getElementById('channel').value
+            ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443')
+
+            ws.onopen = () => {
+                console.log('✅ Connected')
+                ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands')
+                ws.send('PASS oauth:anonymous')
+                ws.send('NICK justinfan12345')
+                ws.send(`JOIN #${channel}`)
+            }
+
+            ws.onmessage = (e) => {
+                console.log('📥', e.data)
+                document.getElementById('messages').innerHTML += e.data + '<br>'
+            }
+
+            ws.onerror = (e) => console.error('❌', e)
+        }
+    </script>
+</body>
+
+</html>
